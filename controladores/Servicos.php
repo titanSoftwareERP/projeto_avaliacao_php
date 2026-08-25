@@ -12,6 +12,7 @@ class Servicos
     
     private function calcularComissao(float $valorServico): float
     {
+        // Define a comissao conforme o valor do servico.
         if ($valorServico <= 1000) {
             return $valorServico * 0.05;
         }
@@ -25,6 +26,7 @@ class Servicos
     
     public function salvar(): void
     {
+        // Valida os dados antes de salvar o servico.
         $descricao = trim((string) ($_POST['descricao'] ?? ''));
         $valorTexto = str_replace(',', '.', trim((string) ($_POST['valor'] ?? '')));
         $valor = is_numeric($valorTexto) ? (float) $valorTexto : 0;
@@ -68,6 +70,7 @@ class Servicos
     
     public function excluir(): void
     {
+        // Exclui o servico informado.
         $id = (int) ($_POST['id'] ?? 0);
         if (!$this->servicos->buscar($id)) {
             mensagem('erro', 'Serviço não encontrado.');
@@ -84,6 +87,7 @@ class Servicos
     
     public function finalizar(): void
     {
+        // Finaliza o servico e registra a comissao.
         $id = (int) ($_POST['id'] ?? 0);
         try {
             $servicoEncontrado = $this->servicos->buscar($id);

@@ -9,10 +9,12 @@ const DB_SENHA = '';
 
 date_default_timezone_set('America/Sao_Paulo');
 
+// Inicia a sessao da aplicacao.
 if (session_status() !== PHP_SESSION_ACTIVE) {
     session_start();
 }
 
+// Abre uma conexao PDO com o banco.
 function conectarBanco(): PDO
 {
     static $conexao;
@@ -36,6 +38,7 @@ function escapar(?string $valor): string
     return htmlspecialchars($valor ?? '', ENT_QUOTES, 'UTF-8');
 }
 
+// Redireciona para uma rota da aplicacao.
 function redirecionar(string $rota): void
 {
     header('Location: index.php?rota=' . urlencode($rota));
@@ -47,6 +50,7 @@ function mensagem(string $tipo, string $texto): void
     $_SESSION['mensagem'] = ['tipo' => $tipo, 'texto' => $texto];
 }
 
+// Retorna e remove a mensagem salva na sessao.
 function obterMensagem(): ?array
 {
     $mensagem = $_SESSION['mensagem'] ?? null;
@@ -59,6 +63,7 @@ function usuarioLogado(): ?array
     return $_SESSION['usuario'] ?? null;
 }
 
+// Bloqueia acesso sem usuario logado.
 function exigirLogin(): void
 {
     if (!usuarioLogado()) {
@@ -75,6 +80,7 @@ function tokenCsrf(): string
     return $_SESSION['csrf'];
 }
 
+// Valida o token enviado pelo formulario.
 function validarCsrf(): void
 {
     if (!hash_equals($_SESSION['csrf'] ?? '', $_POST['csrf'] ?? '')) {

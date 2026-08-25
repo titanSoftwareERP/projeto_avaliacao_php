@@ -9,6 +9,7 @@ require_once __DIR__ . '/../controladores/Servicos.php';
 $banco = null;
 
 try {
+    // Monta as dependencias da aplicacao.
     $banco = conectarBanco();
     $modeloUsuarios = new Usuario($banco);
     $servicosModelo = new Servico($banco);
@@ -16,10 +17,12 @@ try {
     $controleServicos = new Servicos($servicosModelo);
     $rota = $_GET['rota'] ?? (usuarioLogado() ? 'dashboard' : 'login');
     
+    // Encerra a sessao atual.
     if ($rota === 'logout') {
         $autenticacao->logout();
     }
     
+    // Processa as rotas enviadas por POST.
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         validarCsrf();
         if (in_array($rota, ['servico-salvar', 'servico-excluir', 'servico-finalizar'], true)) {
@@ -49,6 +52,7 @@ try {
         exigirLogin();
     }
     
+    // Carrega os dados do dashboard.
     if ($rota === 'dashboard') {
         $filtros = array_intersect_key(
             $_GET,

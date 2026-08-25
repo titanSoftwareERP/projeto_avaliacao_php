@@ -12,6 +12,7 @@ class Autenticacao
     
     public function login(): void
     {
+        // Busca o usuario e valida a senha.
         $email = trim((string) ($_POST['email'] ?? ''));
         $senha = (string) ($_POST['senha'] ?? '');
         $usuario = $this->usuarios->buscarPorEmail($email);
@@ -27,6 +28,7 @@ class Autenticacao
     
     public function logout(): void
     {
+        // Limpa os dados da sessao.
         $_SESSION = [];
         session_destroy();
         header('Location: index.php?rota=login');
@@ -35,6 +37,7 @@ class Autenticacao
     
     public function cadastrar(): void
     {
+        // Valida e cria um novo usuario.
         $nome = trim((string) ($_POST['nome'] ?? ''));
         $email = trim((string) ($_POST['email'] ?? ''));
         $senha = (string) ($_POST['senha'] ?? '');

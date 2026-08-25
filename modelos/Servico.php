@@ -12,6 +12,7 @@ class Servico
     
     public function listar(array $filtros = []): array
     {
+        // Monta a consulta com os filtros informados.
         $condicoes = [];
         $parametros = [];
         
@@ -109,6 +110,7 @@ class Servico
     
     public function finalizar(int $id, float $comissao): ?array
     {
+        // Atualiza o servico dentro de uma transacao.
         $this->banco->beginTransaction();
         
         try {
