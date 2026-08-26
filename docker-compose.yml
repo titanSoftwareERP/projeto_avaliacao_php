@@ -1,0 +1,35 @@
+services:
+
+  php:
+    build: .
+    container_name: titan_erp
+    ports:
+      - "8080:80"
+    volumes:
+      - ./App:/var/www/html
+    depends_on:
+      - mysql
+    networks:
+      - app
+
+  mysql:
+    image: mysql:8.0
+    container_name: titan_erp-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    ports:
+      - "3306:3306"
+    networks:
+      - app
+
+volumes:
+  mysql_data:
+
+networks:
+  app:
