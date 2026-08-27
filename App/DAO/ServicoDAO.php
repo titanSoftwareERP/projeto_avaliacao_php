@@ -63,6 +63,7 @@ final class ServicoDAO extends DAO
 
         if (!empty($filtros['periodo_inicial']) && !empty($filtros['periodo_final'])) {
             $sql .= " AND service.created_at BETWEEN ? AND ?";
+            // created_at tem hora tbm, sem isso o BETWEEN só pega meia-noite do dia final
             $params[] = $filtros['periodo_inicial'] . " 00:00:00";
             $params[] = $filtros['periodo_final'] . " 23:59:59";
         }

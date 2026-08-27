@@ -11,6 +11,7 @@
 
         <main class="content">
             <h1>DASHBOARD</h1>
+            <p class="data-atual"><?= date('d/m/Y') ?></p>
 
             <div class="highlight-columns">
                 <div class="column">
@@ -36,6 +37,11 @@
                 <span class="label">Valor total dos seus serviços prestados</span>
                 <span class="value">R$ <?= number_format($model->total, 2, ',', '.') ?></span>
             </div>
+
+            <!-- erro/sucesso vem da sessão -->
+            <?php if (!empty($_SESSION['sucesso'])): ?>
+            <div class="alert alert-success"><?= htmlspecialchars($_SESSION['sucesso']) ?></div>
+            <?php unset($_SESSION['sucesso']); endif; ?>
 
             <?php if (!empty($_SESSION['erros'])): ?>
             <div class="alert alert-error"><?= $_SESSION['erros'] ?></div>
@@ -77,6 +83,7 @@
                         <td><span class="status-badge status-<?= strtolower($servico->status) ?>"><?= $servico->status ?></span></td>
                         <td><?= htmlspecialchars($servico->nome_usuario) ?></td>
                         <td class="table-actions">
+                            <!-- alterar/finalizar/excluir só aparece pro dono do serviço (por seguranca), tabela mostra de todo mundo  -->
                             <?php if ($servico->user_id_user == $_SESSION['user']->id_user): ?>
                             <form method="get" action="/servico/cadastro">
                                 <input type="hidden" name="id" value="<?= $servico->id_service ?>">

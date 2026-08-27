@@ -63,6 +63,7 @@ class Servico extends Model {
         return $finalizado;
     }
 
+    // regra de comissão do pdf: <=1000 é 5%, >1000 é 10%, >10000 é 20%
     private function calcularComissao(float $price): float {
         if ($price > 10000) {
             return $price * 0.20;

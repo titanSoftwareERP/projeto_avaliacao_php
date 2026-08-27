@@ -7,6 +7,7 @@ abstract class Model
     public array $rows = [];
 
     private array $errors = [];
+    private ?string $success = null; // msg de sucesso, só uma por vez (n precisa de lista igual erro)
 
     final public function setError(string $msg): void
     {
@@ -23,5 +24,15 @@ abstract class Model
 
 
         return $msg;
+    }
+
+    final public function setSuccess(string $msg): void
+    {
+        $this->success = $msg;
+    }
+
+    final public function getSuccess(): ?string
+    {
+        return $this->success;
     }
 }

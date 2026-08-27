@@ -16,6 +16,7 @@ final class ServicoController extends Controller {
             $model->id_service = $id_service;
             $model->user_id_user = $_SESSION['user']->id_user;
 
+            // se veio id_service é edição
             if ($id_service !== null) {
                 $existente = $model->getById($id_service);
                 if ($existente === null || $existente->user_id_user != $_SESSION['user']->id_user) {
@@ -31,19 +32,20 @@ final class ServicoController extends Controller {
                 $model->setError('Preencha o valor do serviço');
             }
 
+            // só tenta salvar se n acumulou nenhum erro de validação acima
             if (!str_contains($model->getErrors(), '<li>')) {
                 try {
                     $model->description = $description;
                     $model->price = (float) $price;
                     $model->save();
 
-                    parent::redirect('/');
+                    $model->setSuccess('Serviço cadastrado com sucesso');
                 } catch (\Exception $e) {
                     $model->setError('algo deu errado ao salvar o serviço');
                 }
             }
 
-            self::redirectComErro($model);
+            self::redirectComMsg($model);
         }
 
         $model = new Servico();
@@ -75,7 +77,7 @@ final class ServicoController extends Controller {
             parent::redirect('/');
         } catch (\Exception $e) {
             $model->setError($e->getMessage());
-            self::redirectComErro($model);
+            self::redirectComMsg($model);
         }
     }
 
@@ -96,12 +98,20 @@ final class ServicoController extends Controller {
             parent::redirect('/');
         } catch (\Exception $e) {
             $model->setError($e->getMessage());
-            self::redirectComErro($model);
+            self::redirectComMsg($model);
         }
     }
 
-    private static function redirectComErro(Servico $model): void {
-        $_SESSION['erros'] = $model->getErrors();
+    // guarda erro/sucesso na sessão
+    private static function redirectComMsg(Servico $model): void {
+        if (str_contains($model->getErrors(), '<li>')) {
+            $_SESSION['erros'] = $model->getErrors();
+        }
+
+        if ($model->getSuccess() !== null) {
+            $_SESSION['sucesso'] = $model->getSuccess();
+        }
+
         parent::redirect('/');
     }
 }

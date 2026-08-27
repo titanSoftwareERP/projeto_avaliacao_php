@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Model\Model;
 
 abstract class Controller {
+    // uso em toda tela que precisa de login, manda pro /login se n tiver sessão
     final protected static function isProtected(): void {
         if (!isset($_SESSION['user'])) {
             self::redirect('/login');
@@ -19,6 +20,7 @@ abstract class Controller {
         return $_SERVER['REQUEST_METHOD'] === 'POST';
     }
 
+    // pra n repetir header+exit em todo controller
     final protected static function redirect(string $url): void {
         header("Location: $url");
         exit;
