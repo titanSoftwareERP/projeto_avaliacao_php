@@ -27,3 +27,8 @@ $_ENV['db']['database'] = 'seu_banco';
 ```
 docker compose up -d --build
 ```
+
+4. As sqls das tabelas se encontra em
+```
+/sqls
+```
