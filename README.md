@@ -28,7 +28,6 @@ $_ENV['db']['database'] = 'seu_banco';
 docker compose up -d --build
 ```
 
-4. As sqls das tabelas se encontra em
-```
-/sqls
-```
+4. As sqls das tabelas se encontram em `/sqls`.
+
+Se for usar docker, as tabelas já sobem sozinhas na primeira vez que o container do mysql for criado, por causa do `sqls/init.sql`. Se não for usar docker, é só importar os arquivos `sqls/user.sql` e `sqls/service.sql` manualmente no seu banco. eh por isso que tem as 3 sqls.
