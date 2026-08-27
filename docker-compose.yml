@@ -1,12 +1,11 @@
 services:
-
   php:
     build: .
     container_name: titan_erp
     ports:
       - "8080:80"
     volumes:
-      - ./App:/var/www/html
+      - ./:/var/www/html
     depends_on:
       - mysql
     networks:
