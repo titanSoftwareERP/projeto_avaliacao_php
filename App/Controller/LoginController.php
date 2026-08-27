@@ -23,6 +23,7 @@ final class LoginController extends Controller
             if ($usuarioAutenticado !== null) {
                 $_SESSION['user'] = $usuarioAutenticado;
 
+                // "lembrar" só guarda o email num cookie de 30 dias
                 if (isset($_POST['lembrar'])) {
                     setcookie(
                         name: 'sistema-controle-servicos-titan',
@@ -33,7 +34,7 @@ final class LoginController extends Controller
 
                 parent::redirect('/');
             } else {
-                $erro = "Email ou senha incorretos";
+                $erro = "Ops, Email ou Senha inválido";
             }
         }
 
