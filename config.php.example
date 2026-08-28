@@ -1,0 +1,12 @@
+<?php
+
+
+define('BASE_DIR', dirname(__FILE__, 1));
+define('VIEWS', BASE_DIR . '/App/View');
+
+
+$_ENV['db']['host'] = 'host.docker.internal';
+$_ENV['db']['port'] = '3306';
+$_ENV['db']['user'] = 'seu_usuario';
+$_ENV['db']['password'] = 'sua_senha';
+$_ENV['db']['database'] = 'seu_banco';

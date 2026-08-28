@@ -1,0 +1,12 @@
+CREATE TABLE IF NOT EXISTS `user` (
+    `id_user` BIGINT NOT NULL AUTO_INCREMENT,
+    `name` VARCHAR(150) NOT NULL,
+    `email` VARCHAR(100) NOT NULL,
+    `password` VARCHAR(45) NOT NULL,
+    `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `update_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `ativo` TINYINT(1) NOT NULL DEFAULT 1,
+
+    PRIMARY KEY (`id_user`),
+    UNIQUE KEY `uk_user_email` (`email`)
+);
