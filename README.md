@@ -1,99 +1,85 @@
-# Avaliacao-PHP-MYSQL
+## MINHAS decisões baseadas na estrutura proposta pelo teste
 
-## Observação a ser considerada pelo candidato, não é permitido o uso de Inteligência Artificial para o desenvolvimento do teste, pois o teste visa analisar o conhecimento do candidato. Nós realizamos a análise para verificar se foi utilizado algum padrão/ferramenta de IA. Caso seja constatado o uso de IA, o candidato estará automaticamente desclassificado.
+## Limitações conhecidas ! ! !
 
-## O projeto consiste em análisar o conhecimento nas seguintes técnologias:
+O enunciado do teste não define nenhum tipo de nível ou perfil de usuário, como administrador ou funcionário comum. Na própria estrutura da tabela `user` também não existe nenhum campo relacionado a isso, como `role`, `perfil` ou `is_admin`.
 
-* PHP Orientado a Objetos
-* Arquiteura MVC
-* PDO com MySql
-* Javascript ou JQuery
+Por conta disso, no sistema atual qualquer usuário autenticado consegue visualizar os serviços cadastrados pelos outros usuários e também consegue alterar, excluir ou finalizar esses serviços.
 
-*Obs.: Favor enviar junto com o projeto o script da criação das tabelas.*
+Optei por não criar uma restrição para que cada usuário só pudesse alterar os próprios serviços, porque isso não foi definido no enunciado e também não existe nada na modelagem proposta que indique esse tipo de controle.
 
-## Pontos a se considerar:
-Código legível, comentado e manutenível.
-Separe cada responsabilidade no seu arquivo correto.
-Não poderá ser utilizado nenhuma forma de framework (backend e frontend)  
+Além disso, o próprio enunciado fala que o dashboard deve mostrar os serviços prestados pelos funcionários, o que interpretei como uma visão geral do sistema e não somente dos serviços do usuário logado.
 
-# NÃO UTILIZAR COMPOSER PARA GERENCIAMENTO DE DEPENDÊNCIAS, O CANDIDATO QUE UTILIZAR SERÁ AUTOMATICAMENTE DESCLASSIFICADO.
+## Banco de dados
 
-O gestor da empresa JM Informática decide criar um sistema de ordem de serviços para controlar os serviços prestados pelos seus funcionários. O sistema deve permitir autenticar-se para acesso a tela inicial (dashboard). Na tela inicial deverá mostrar os dados do usuário logado, a data atual e os serviços prestados.
+Na estrutura do diagrama atual, a tabela `user` traz a coluna `password` como `VARCHAR(45)`. O problema é que estou usando `password_hash()` para salvar as senhas e, usando bcrypt, o hash gerado possui 60 caracteres.
 
-## Tela de Login com email ou senha inválidos
-Dado que o usuário acesse tela de login
-Quando quando não informar email e senha corretos
-Então deve mostrar mensagem ‘Ops, Email ou Senha inválido’
+Se eu mantivesse `VARCHAR(45)`, a senha seria cortada ao salvar no banco e depois nunca iria bater no `password_verify()`. Por isso aumentei o tamanho dessa coluna para comportar o hash corretamente.
 
-## Tela de Login com email e senha válidos
-Dado que o usuário acesse tela de login
-Quando informar email e senha correto
-Então deve ser redirecionado a tela inicial do sistema (Dashboard)
+Outra decisão foi não criar uma coluna `status` na tabela de serviços. O próprio `finished_at` já consegue definir isso: se estiver `NULL`, o serviço está pendente; se possuir uma data, o serviço está finalizado.
 
-## Tela de Dashboard
-Dado que o usuário acesse a tela de dashboard com usuário correto
-Então devo ver uma tabela com os serviços prestados pelos funcionários apresentando as seguintes informações (id, descrição, status, valor, nome usuário) com botões de excluir, alterar o registro e um botão para finalizar serviço
+Preferi fazer dessa forma para não ter duas informações representando a mesma coisa. Poderia acontecer, por exemplo, de um serviço estar com status "Finalizado", mas com `finished_at` vazio.
+
+Também coloquei `finished_at IS NULL` nas operações de finalizar e atualizar um serviço. Dessa forma, um serviço que já foi finalizado não pode ser processado novamente e também não pode ter seu valor alterado depois que a comissão já foi calculada.
 
 
-## Tela de Dashboard (Valor Total dos Serviços Prestados pelo Usuário)
-Dado que o usuário acesse a tela de dashboard com usuário correto
-Então deve mostrar de forma destacada o valor total dos serviços prestados por este usuário.
+## Arquitetura
 
-## Tela de Dashboard (Serviços com status Pendentes Prestados pelo Usuário)
-Dado que o usuário acesse a tela de dashboard com usuário correto
-Então deve mostrar de forma destacada uma pequena lista com os últimos serviços prestados com status “Pendentes”.
+Em vez de usar um `index.php` roteando tudo via `switch`, cada ação possui seu próprio arquivo de entrada dentro de `/public`, como `login.php`, `dashboard.php`, `cadastro_servico.php`, entre outros.
 
-## Tela de Dashboard (Marcar status como finalizado)
-Dado que o usuário acesse a tela de dashboard com usuário correto
-Então devo clicar no botão do registro a ser finalizado, gravar a data de finalização do serviço e enviar um email para o usuário do serviço, e calcular o valor da comissão. Os serviços que possuem data de finalização serão considerados como finalizados e os que não possuem serão considerados como pendentes.
-	Para valores abaixo ou igual a R$ 1.000,00 será dado 5% de comissão
-	Para valores acima de R$ 1.000,00 será dado 10% de comissão
-	Para valores acima de R$ 10.000,00 será dado 20% de comissão.
+Para um projeto desse tamanho achei mais simples dessa forma, porque fica fácil de identificar qual arquivo recebe cada requisição sem precisar criar uma estrutura de rotas maior.
 
+No momento de finalizar um serviço, decidi não receber o preço pelo formulário. O método `finalizar()` recebe somente o ID do serviço e busca o preço diretamente no banco antes de calcular a comissão.
 
+Fiz dessa forma porque o preço é uma informação que não deve ser confiada ao formulário. Se ele viesse pelo `POST`, seria possível alterar esse valor manualmente antes de enviar a requisição e interferir no cálculo da comissão.
 
-## Tela de Dashboard (Filtro por período)
-Dado que o usuário acesse a tela de dashboard com usuário correto
-Quando informar filtro por período inicial e final
-Então deve mostrar na tabela os serviços prestados dentro do período
+Também separei o envio de e-mail do `Service.php`. O Model continua responsável pelas informações do serviço e pelo banco de dados, enquanto o `EmailService.php` ficou dentro da pasta `services`.
 
-## Tela de Dashboard (Filtro por nome do serviço)
-Dado que o usuário acesse a tela de dashboard com usuário correto
-Quando informar o nome do serviço
-Então deve mostrar os serviços prestados com este nome
+Achei mais organizado porque envio de e-mail não é uma responsabilidade do Model. Dessa forma também evito misturar código de PDO e envio de e-mail dentro da mesma classe.
 
-## Tela de Dashboard (Filtro por status do serviço)
-Dado que o usuário acesse a tela de dashboard com usuário correto
-Quando informar o status do serviço
-Então deve mostrar os serviços prestados com este status.
+O `FinalizarServicoController` ficou responsável por controlar a sequência da operação: primeiro busca o serviço, depois finaliza e, somente se a finalização der certo, tenta enviar o e-mail.
 
-## Tela de Dashboard (Filtro por usuário do serviço)
-Dado que o usuário acesse a tela de dashboard com usuário correto
-Quando informar o nome do usuário do serviço
-Então deve mostrar os serviços prestados por este usuário.
-
-## Tela de Dashboard (Adicionar Novo Serviço)
-Dado que o usuário acesse a tela de dashboard com usuário correto
-Quando clicar no botão de adicionar novo serviço
-Então deve mostrar nova tela com formulário para cadastrar novo serviço.
+Também decidi que uma falha no envio do e-mail não deve desfazer a finalização do serviço. O serviço já foi finalizado corretamente no banco, então se o envio do e-mail falhar, o sistema apenas informa isso ao usuário.
 
 
-## Tela de Cadastro de Serviço (Adicionar novo serviço com sucesso)
-Dado que o usuário acesse a tela de cadastrar novo serviço
-Quando informar as informações obrigatórias(descrição do serviço, valor)
-Então deve cadastrar o novo serviço com status de “Pendente” para o usuário logado, mostrando mensagem de sucesso redirecionando para tela inicial.
+## Regras de negócio
 
-## Tela de Cadastro de Serviço (Falha ao adicionar novo serviço)
-Dado que o usuário acesse a tela de cadastrar novo serviço
-Quando não informar as informações obrigatórias (descrição e valor) ou ocorrer algum erro
-Então não deve cadastrar o novo serviço mostrando mensagem de falha redirecionando para tela inicial.
+O cálculo da comissão foi separado no método `calcularComissao()`, porque é uma regra que depende somente do valor do serviço e não precisa acessar o banco.
 
-- [Wireframe](TesteTitanWireFrame.pdf)
+Considerei as seguintes faixas:
 
-- [Modelagem do Banco](model_teste_titan.pdf)
+- valores até R$ 1.000,00: 5%;
+- valores acima de R$ 1.000,00 até R$ 10.000,00: 10%;
+- valores acima de R$ 10.000,00: 20%.
+
+Essa foi a interpretação que adotei para o que apresentado no enunciado do teste.
+
+Para serviços finalizados, bloqueei a edição. O motivo é que a comissão é calculada utilizando o valor do serviço no momento da finalização. Se fosse possível editar o preço depois, o valor do serviço poderia deixar de corresponder à comissão que já está salva no banco.
+
+Na exclusão optei por permitir excluir tanto serviços pendentes quanto finalizados. O enunciado pede a opção de exclusão e não define nenhuma restrição nesse caso. Diferente da edição, a exclusão remove o registro inteiro, então não permanece um preço diferente da comissão salva.
+
+No filtro por período utilizei o campo `created_at`. O enunciado fala em serviços prestados dentro de um período, mas não especifica se deveria ser utilizada a data de criação ou a data de finalização. Considerei `created_at` por representar quando o serviço entrou no sistema.
+
+Como `created_at` é um `DATETIME`, na data inicial utilizo `00:00:00` e na data final `23:59:59`. Sem isso, um filtro até determinada data poderia acabar ignorando os serviços cadastrados durante aquele mesmo dia.
+
+Nos filtros de descrição e usuário utilizei `LIKE` com `%` antes e depois do texto. Assim não é necessário digitar exatamente o nome completo do serviço ou do usuário para localizar um registro.
 
 
-Boa sorte!!
+## Segurança
+
+As páginas que precisam de autenticação passam pelo `auth_check.php`, que verifica se existe um usuário autenticado na sessão antes de permitir o acesso.
+
+No cadastro de serviço, o ID do usuário não vem de um campo do formulário. Ele é obtido diretamente de `$_SESSION['id_user']`. Dessa forma o usuário não consegue alterar um campo escondido no navegador e cadastrar um serviço em nome de outra pessoa.
+
+No fluxo de edição faço a verificação do serviço duas vezes. A primeira acontece quando o formulário é aberto e a segunda quando o formulário é enviado.
+
+Isso é necessário porque o serviço pode estar pendente quando a tela é aberta e ser finalizado em outra aba antes do usuário clicar em salvar. A segunda verificação impede que um serviço já finalizado seja alterado nesse intervalo.
+
+As ações de excluir e finalizar inicialmente estavam sendo feitas por links usando `GET`. Depois alterei as duas para formulários com `POST`, porque são operações que modificam dados no sistema e não deveriam ser executadas somente acessando uma URL.
 
 
+## Limitações conhecidas
 
+O envio de e-mail está utilizando a função `mail()` nativa do PHP. Para o ambiente do teste isso é suficiente, mas em um ambiente de produção seria necessário configurar corretamente o servidor de e-mail ou utilizar uma solução SMTP (consigo testar via mailpit do laragon).
+
+Os filtros por descrição e nome do usuário utilizam `LIKE`. A comparação entre letras maiúsculas, minúsculas e acentos depende da `collation` configurada no banco de dados.
