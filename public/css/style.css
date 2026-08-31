@@ -1,0 +1,339 @@
+/* =========================================
+   1. RESET E REGRAS GLOBAIS
+========================================= */
+* {
+    box-sizing: border-box;
+}
+
+html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    min-height: 100vh;
+    font-family: Arial, Helvetica, sans-serif;
+    background-color: #ffffff;
+}
+
+/* =========================================
+   2. ALERTAS E MENSAGENS DO SISTEMA
+========================================= */
+.alert {
+    padding: 12px;
+    margin-bottom: 20px;
+    font-weight: bold;
+    text-align: left;
+    border: 1px solid transparent;
+}
+
+.alert-success {
+    background-color: #d4edda;
+    color: #155724;
+    border-color: #c3e6cb;
+}
+
+.alert-danger {
+    background-color: #f8d7da;
+    color: #721c24;
+    border-color: #f5c6cb;
+}
+
+/* =========================================
+   3. TELAS DE ENTRADA (LOGIN E CADASTRO)
+========================================= */
+.login-container {
+    width: 100%;
+    max-width: 400px;
+    margin: 100px auto 0 auto; /* Centraliza sem quebrar o layout global */
+    padding: 0 15px;
+}
+
+.login-container h2 {
+    text-align: center;
+    font-weight: normal;
+    margin-bottom: 30px;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #000;
+    font-size: 16px;
+    border-radius: 0;
+}
+
+.actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 20px;
+}
+
+.btn-entrar {
+    padding: 12px 40px;
+    background: #1a1a1a;
+    color: #ffffff;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+.btn-entrar:hover {
+    background: #333333;
+}
+
+.link-cadastrar {
+    color: #4a5568;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.link-cadastrar:hover {
+    text-decoration: underline;
+}
+
+/* =========================================
+   4. ESTRUTURA DO DASHBOARD (WIREFRAME)
+========================================= */
+.wf-container {
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+}
+
+/* Barra Lateral Esquerda */
+.wf-sidebar {
+    width: 260px;
+    min-width: 260px;
+    background-color: #555555;
+    color: #ffffff;
+    padding: 30px 20px;
+    display: flex;
+    flex-direction: column;
+}
+
+.wf-sidebar .user-info {
+    margin-bottom: 40px;
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+.wf-sidebar .link-cadastrar {
+    color: #ffffff;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 16px;
+    display: block;
+    margin-bottom: 20px;
+}
+
+.wf-sidebar .link-sair {
+    color: #cccccc;
+    text-decoration: none;
+    font-size: 13px;
+    margin-top: auto; /* Empurra o botão Sair para o final */
+    padding-top: 40px;
+}
+
+/* Área de Conteúdo Principal */
+.wf-main {
+    flex: 1;
+    padding: 40px 50px;
+    background-color: #ffffff;
+}
+
+.wf-main h1 {
+    font-size: 28px;
+    margin-top: 0;
+    margin-bottom: 35px;
+    color: #111111;
+}
+
+/* Indicadores de Topo (Valor Total e Pendentes) */
+.wf-lists-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 40px;
+    gap: 40px;
+}
+
+.wf-list-col {
+    flex: 1;
+    text-align: left;
+}
+
+.wf-list-col h2 {
+    font-size: 22px;
+    margin-bottom: 15px;
+    color: #111111;
+    font-weight: bold;
+}
+
+.wf-list-col ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.wf-list-col li {
+    margin-bottom: 12px;
+    font-size: 15px;
+    color: #111111;
+}
+
+/* =========================================
+   5. FILTROS E FORMULÁRIO DE BUSCA
+========================================= */
+.wf-filtros {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    margin-bottom: 35px;
+}
+
+.wf-filtros .campo-filtro {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.wf-filtros .campo-filtro label {
+    font-size: 12px;
+    font-weight: bold;
+    color: #555555;
+}
+
+.wf-filtros input,
+.wf-filtros select {
+    border: 1px solid #111111;
+    padding: 8px 10px;
+    border-radius: 0;
+    font-size: 14px;
+    height: 38px;
+    background-color: #ffffff;
+}
+
+.wf-filtros button {
+    background-color: #555555;
+    color: #ffffff;
+    border: 1px solid #111111;
+    padding: 0 25px;
+    height: 38px;
+    font-weight: bold;
+    font-size: 14px;
+    cursor: pointer;
+    border-radius: 0;
+}
+
+.wf-filtros button:hover {
+    background-color: #333333;
+}
+
+/* =========================================
+   6. TABELA DE SERVIÇOS
+========================================= */
+.wf-table {
+    width: 100%;
+    border-collapse: collapse;
+    border: 1px solid #111111;
+}
+
+.wf-table th,
+.wf-table td {
+    padding: 14px 18px;
+    text-align: left;
+}
+
+.wf-table th {
+    font-weight: bold;
+    color: #111111;
+    font-size: 14px;
+    border-bottom: 1px solid #111111;
+    background-color: #ffffff;
+}
+
+.wf-table td {
+    font-size: 14px;
+    color: #222222;
+}
+
+.wf-link-acao {
+    color: #111111;
+    text-decoration: underline;
+    font-size: 12px;
+    margin-right: 8px;
+    font-weight: normal;
+}
+
+/* --- ALINHAMENTO DA BARRA LATERAL --- */
+.wf-sidebar .user-info {
+    margin-bottom: 10px; /* Reduzido para aproximar a data */
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+.wf-sidebar .user-data {
+    margin-bottom: 40px;
+    font-size: 14px;
+    color: #cccccc;
+}
+
+/* --- NOVO LAYOUT DOS FILTROS (Alinhados aos extremos) --- */
+.wf-filtros {
+    display: flex;
+    justify-content: space-between; /* Empurra os botões para a direita */
+    align-items: flex-end;
+    margin-bottom: 35px;
+    width: 100%;
+}
+
+.wf-filtros-inputs {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.wf-filtros-actions {
+    display: flex;
+    gap: 10px;
+}
+
+/* --- PADRONIZAÇÃO DE BOTÕES (Filtrar, Limpar e Voltar) --- */
+.btn-limpar, .btn-voltar {
+    background-color: #cccccc;
+    color: #111111;
+    border: 1px solid #999999;
+    padding: 10px 25px;
+    font-weight: bold;
+    font-size: 14px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 38px;
+    box-sizing: border-box;
+}
+
+.btn-limpar:hover, .btn-voltar:hover {
+    background-color: #bbbbbb;
+}
+
+.btn-filtrar {
+    background-color: #555555;
+    color: #ffffff;
+    border: 1px solid #111111;
+    padding: 0 25px;
+    height: 38px;
+    font-weight: bold;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.btn-filtrar:hover {
+    background-color: #333333;
+}
